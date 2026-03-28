@@ -1,120 +1,230 @@
-# @devnovaa-id/sambung-kata
+# 🎮 @devnovaa-id/sambung-kata
 
-Library ini menyediakan antarmuka yang sederhana untuk bermain **Sambung Kata** menggunakan API dari [devnova.icu](https://api.devnova.icu). Dapat digunakan di **Node.js**, **React**, **browser**, dan **serverless** (Vercel, Netlify, Cloudflare Workers, dll).
+<div align="center">
 
-## Fitur
+[![npm version](https://badge.fury.io/js/@devnovaa-id/sambung-kata.svg)](https://www.npmjs.com/package/@devnovaa-id/sambung-kata)
+[![npm downloads](https://img.shields.io/npm/dm/@devnovaa-id/sambung-kata.svg)](https://www.npmjs.com/package/@devnovaa-id/sambung-kata)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Node.js Version](https://img.shields.io/node/v/@devnovaa-id/sambung-kata.svg)](https://nodejs.org)
 
-- ✅ TypeScript support
-- ✅ Zero dependencies (menggunakan native `fetch`)
-- ✅ Mendukung ESM dan CommonJS
-- ✅ Universal: berjalan di Node.js 18+, browser modern, dan lingkungan serverless
-- ✅ Error handling yang baik
+**Library untuk bermain Sambung Kata menggunakan API dari [devnova.icu](https://api.devnova.icu)**  
+Dapat digunakan di **Node.js**, **React**, **browser**, dan **serverless** (Vercel, Netlify, Cloudflare Workers, dll).
 
-## Instalasi
+[📖 Dokumentasi](#-dokumentasi) • [🚀 Quick Start](#-quick-start) • [💻 Contoh](#-contoh) • [📚 API](#-api) • [🤝 Kontribusi](#-kontribusi)
+
+</div>
+
+---
+
+## ✨ Fitur
+
+- 🚀 **Zero dependencies** – Menggunakan native `fetch`, ringan dan cepat
+- 📦 **Universal** – Bekerja di Node.js 18+, browser modern, dan lingkungan serverless
+- 🔷 **TypeScript first** – Mendukung type definitions secara penuh
+- 🔄 **ESM & CommonJS** – Support kedua format module
+- 🛡️ **Error handling** – Exception yang jelas dan mudah ditangani
+- 🎯 **Sederhana** – API yang intuitif dan mudah digunakan
+
+---
+
+## 🚀 Quick Start
+
+### Instalasi
 
 ```bash
 npm install @devnovaa-id/sambung-kata
 ```
 
-Atau menggunakan yarn:
+Atau dengan yarn:
 
 ```bash
 yarn add @devnovaa-id/sambung-kata
 ```
 
-## Penggunaan
+### Penggunaan Dasar
+
+```javascript
+import { SambungKataClient } from '@devnovaa-id/sambung-kata';
+
+const client = new SambungKataClient();
+
+// Mulai game
+const game = await client.startGame();
+console.log(game.data.currentWord); // "kilat"
+
+// Jawab kata
+const answer = await client.submitAnswer(game.data.gameId, 'atap');
+console.log(answer.data.totalMoves); // 1
+
+// Akhiri game
+await client.endGame(game.data.gameId);
+```
+
+---
+
+## 💻 Contoh Lengkap
 
 ### Node.js (ESM)
 
 ```javascript
 import { SambungKataClient } from '@devnovaa-id/sambung-kata';
 
-const client = new SambungKataClient();
+async function playGame() {
+  const client = new SambungKataClient();
 
-async function main() {
-  // Mulai game
-  const start = await client.startGame();
-  console.log(start.data.currentWord); // "kilat"
+  try {
+    // 1. Start game
+    const start = await client.startGame();
+    console.log('Game ID:', start.data.gameId);
+    console.log('Kata pertama:', start.data.currentWord);
+    console.log('Petunjuk:', start.data.message);
 
-  // Jawab dengan kata
-  const answer = await client.submitAnswer(start.data.gameId, 'atap');
-  console.log(answer.data.totalMoves); // 1
+    let gameId = start.data.gameId;
 
-  // Lanjutkan game (refresh state)
-  const continueGame = await client.continueGame(start.data.gameId);
-  console.log(continueGame.data.currentWord);
+    // 2. Jawab dengan kata yang valid
+    const jawaban = 'atap';
+    const answer = await client.submitAnswer(gameId, jawaban);
+    console.log('Jawaban diterima! Total langkah:', answer.data.totalMoves);
+    console.log('Kata saat ini:', answer.data.currentWord);
 
-  // Akhiri game
-  await client.endGame(start.data.gameId);
+    // 3. Lanjutkan game (refresh state)
+    const continueGame = await client.continueGame(gameId);
+    console.log('State terbaru:', continueGame.data.currentWord);
+
+    // 4. Akhiri game
+    const end = await client.endGame(gameId);
+    console.log(end.message);
+  } catch (error) {
+    console.error('Error:', error.message);
+  }
 }
 
-main();
+playGame();
 ```
 
-### Node.js (CommonJS)
-
-```javascript
-const { SambungKataClient } = require('@devnovaa-id/sambung-kata');
-
-const client = new SambungKataClient();
-// ... sama seperti di atas
-```
-
-### React (dengan bundler)
+### React Component
 
 ```jsx
 import { useEffect, useState } from 'react';
 import { SambungKataClient } from '@devnovaa-id/sambung-kata';
 
-function Game() {
+function SambungKataGame() {
   const [game, setGame] = useState(null);
   const [answer, setAnswer] = useState('');
+  const [loading, setLoading] = useState(false);
   const client = new SambungKataClient();
 
   useEffect(() => {
-    client.startGame().then(res => setGame(res.data));
+    startNewGame();
   }, []);
 
-  const submit = async () => {
-    const res = await client.submitAnswer(game.gameId, answer);
-    setGame(res.data);
-    setAnswer('');
+  const startNewGame = async () => {
+    setLoading(true);
+    try {
+      const res = await client.startGame();
+      setGame(res.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  if (!game) return <div>Loading...</div>;
+  const submitAnswer = async () => {
+    if (!answer.trim()) return;
+    setLoading(true);
+    try {
+      const res = await client.submitAnswer(game.gameId, answer);
+      setGame(res.data);
+      setAnswer('');
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const endGame = async () => {
+    setLoading(true);
+    try {
+      await client.endGame(game.gameId);
+      setGame(null);
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!game) {
+    return <button onClick={startNewGame}>Mulai Game</button>;
+  }
 
   return (
-    <div>
-      <h2>Kata saat ini: {game.currentWord}</h2>
+    <div style={{ padding: '20px' }}>
+      <h2>🎯 Sambung Kata</h2>
+      <p>Kata saat ini: <strong>{game.currentWord}</strong></p>
+      <p>Total langkah: {game.totalMoves}</p>
+      <p>{game.message}</p>
       <input
+        type="text"
         value={answer}
         onChange={(e) => setAnswer(e.target.value)}
         placeholder="Masukkan kata..."
+        disabled={loading}
       />
-      <button onClick={submit}>Kirim</button>
-      <p>Total langkah: {game.totalMoves}</p>
-      <p>{game.message}</p>
+      <button onClick={submitAnswer} disabled={loading}>
+        Kirim
+      </button>
+      <button onClick={endGame} disabled={loading}>
+        Akhiri Game
+      </button>
     </div>
   );
 }
 ```
 
-### Browser langsung (ES module)
+### Browser (HTML + ESM)
 
 ```html
-<script type="module">
-  import { SambungKataClient } from 'https://unpkg.com/@devnovaa-id/sambung-kata@1.0.0/dist/index.js';
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sambung Kata Demo</title>
+</head>
+<body>
+  <div id="game"></div>
+  <script type="module">
+    import { SambungKataClient } from 'https://unpkg.com/@devnovaa-id/sambung-kata@1.0.0/dist/index.js';
 
-  const client = new SambungKataClient();
-  const game = await client.startGame();
-  console.log(game.data.currentWord);
-</script>
+    const client = new SambungKataClient();
+    const gameDiv = document.getElementById('game');
+
+    async function start() {
+      const game = await client.startGame();
+      gameDiv.innerHTML = `
+        <h2>Game Dimulai!</h2>
+        <p>Kata: ${game.data.currentWord}</p>
+        <p>${game.data.message}</p>
+        <input id="answer" placeholder="Jawaban..." />
+        <button id="submit">Kirim</button>
+      `;
+      document.getElementById('submit').onclick = async () => {
+        const answer = document.getElementById('answer').value;
+        const res = await client.submitAnswer(game.data.gameId, answer);
+        alert(res.data.message);
+      };
+    }
+    start();
+  </script>
+</body>
+</html>
 ```
 
-### Serverless (Vercel, Netlify, dll.)
+### Serverless (Vercel)
 
 ```javascript
-// Contoh fungsi serverless (Vercel)
+// api/sambung-kata.js
 import { SambungKataClient } from '@devnovaa-id/sambung-kata';
 
 export default async function handler(req, res) {
@@ -124,38 +234,16 @@ export default async function handler(req, res) {
 }
 ```
 
-## API Reference
+---
 
-### `startGame()`
-Memulai sesi game baru.
+## 📚 API
 
-- **Returns**: `Promise<GameResponse>`
-- **Throws**: `ApiError` jika terjadi kegagalan jaringan atau API error.
-
-### `submitAnswer(gameId: string, answer: string)`
-Mengirim jawaban untuk game yang sedang berjalan.
-
-- **Parameters**:
-  - `gameId`: ID game yang didapat dari `startGame()`
-  - `answer`: Kata jawaban
-- **Returns**: `Promise<GameResponse>`
-- **Throws**: `ApiError` jika jawaban tidak valid atau game tidak ditemukan.
-
-### `continueGame(gameId: string)`
-Mendapatkan state game terbaru (misalnya setelah refresh halaman).
-
-- **Parameters**:
-  - `gameId`: ID game
-- **Returns**: `Promise<GameResponse>`
-- **Throws**: `ApiError` jika game tidak ditemukan.
-
-### `endGame(gameId: string)`
-Mengakhiri sesi game.
-
-- **Parameters**:
-  - `gameId`: ID game
-- **Returns**: `Promise<GameResponse>`
-- **Throws**: `ApiError` jika game tidak ditemukan.
+| Method | Deskripsi | Parameters | Returns |
+|--------|-----------|------------|---------|
+| `startGame()` | Memulai game baru | - | `Promise<GameResponse>` |
+| `submitAnswer(gameId, answer)` | Mengirim jawaban | `gameId: string`, `answer: string` | `Promise<GameResponse>` |
+| `continueGame(gameId)` | Mendapatkan state game | `gameId: string` | `Promise<GameResponse>` |
+| `endGame(gameId)` | Mengakhiri game | `gameId: string` | `Promise<GameResponse>` |
 
 ### Tipe `GameResponse`
 
@@ -175,7 +263,9 @@ interface GameResponse {
 }
 ```
 
-## Error Handling
+---
+
+## 🛠️ Error Handling
 
 Semua error dilempar sebagai `ApiError` yang mewarisi `SambungKataError`.
 
@@ -186,15 +276,47 @@ try {
   await client.submitAnswer('invalid-id', 'kata');
 } catch (error) {
   if (error instanceof ApiError) {
-    console.log(error.statusCode, error.message);
+    console.error(`Status: ${error.statusCode}, Pesan: ${error.message}`);
   }
 }
 ```
 
-## Lisensi
+---
+
+## 🤝 Kontribusi
+
+Kami sangat menerima kontribusi! Silakan buka issue atau pull request di [GitHub](https://github.com/devnovaa-id/sambung-kata).
+
+### Development
+
+```bash
+git clone https://github.com/devnovaa-id/sambung-kata.git
+cd sambung-kata
+npm install
+npm run build
+npm run type-check
+```
+
+### Menjalankan Contoh
+
+```bash
+# Node.js
+cd examples/node
+npm start
+
+# Browser (jalankan server statis)
+npx serve .
+# Buka http://localhost:3000/examples/browser
+```
+
+---
+
+## 📄 Lisensi
 
 MIT © 2026 devnovaa-id
 
 ---
 
-Dibuat dengan ❤️ oleh [devnovaa-id](https://github.com/devnovaa-id)
+<div align="center">
+  Dibuat dengan ❤️ oleh devnovaa-id
+</div>
