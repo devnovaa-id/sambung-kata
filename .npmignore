@@ -1,0 +1,38 @@
+# Source files
+src/
+tsconfig.json
+tsup.config.ts
+
+# Examples
+examples/
+
+# Development files
+.gitignore
+.npmignore
+.prettierrc
+.eslintrc
+.editorconfig
+
+# Tests
+test/
+__tests__/
+*.test.ts
+*.spec.ts
+
+# Logs and temp
+*.log
+*.tmp
+.DS_Store
+
+# Environment files
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# keep dist/ and package.json, README.md, LICENSE
+!dist/
+!README.md
+!LICENSE
