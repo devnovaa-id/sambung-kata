@@ -9,6 +9,8 @@ examples/
 # Development files
 .gitignore
 .npmignore
+backup.cjs
+backup.md
 .prettierrc
 .eslintrc
 .editorconfig

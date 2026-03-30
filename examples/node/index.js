@@ -1,4 +1,4 @@
-import { SambungKataClient } from '../../dist/index.js';
+import { SambungKataClient } from '@devnovaa-id/sambung-kata';
 
 async function main() {
   const client = new SambungKataClient();

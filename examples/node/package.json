@@ -4,5 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node index.js"
+  },
+  "dependencies": {
+    "@devnovaa-id/sambung-kata": "^1.0.0"
   }
 }

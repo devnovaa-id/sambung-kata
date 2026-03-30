@@ -1,6 +1,46 @@
 {
   "name": "@devnovaa-id/sambung-kata",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "description": "Library universal untuk bermain game Sambung Kata (word chain) menggunakan API dari devnova.icu. Mendukung Node.js, browser, React, dan serverless.",
+  "keywords": [
+    "sambung-kata",
+    "sambung kata",
+    "word-chain",
+    "word game",
+    "indonesian game",
+    "api-client",
+    "typescript",
+    "game-library",
+    "browser",
+    "nodejs",
+    "react",
+    "serverless"
+  ],
+  "homepage": "https://github.com/devnovaa-id/sambung-kata#readme",
+  "bugs": {
+    "url": "https://github.com/devnovaa-id/sambung-kata/issues",
+    "email": "this.key@devnova.icu"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devnovaa-id/sambung-kata.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "this key",
+    "email": "this.key@devnova.icu",
+    "url": "https://devnova.icu"
+  },
+  "funding": [
+    {
+      "type": "individual",
+      "url": "https://github.com/sponsors/devnovaa-id"
+    },
+    {
+      "type": "patreon",
+      "url": "https://www.patreon.com/thiskey77"
+    }
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -13,6 +53,11 @@
       "default": "./dist/index.js"
     }
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "readme": "tsx readme-generator.ts",
     "build": "tsup",
@@ -25,10 +70,12 @@
     "tsx": "^4.21.0",
     "typescript": "^5.8.0"
   },
-  "files": [
-    "dist"
-  ],
   "engines": {
     "node": ">=18"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }
