@@ -1,6 +1,6 @@
 {
   "name": "@devnovaa-id/sambung-kata",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "Library universal untuk bermain game Sambung Kata (word chain) menggunakan API dari devnova.icu. Mendukung Node.js, browser, React, dan serverless.",
   "keywords": [
     "sambung-kata",

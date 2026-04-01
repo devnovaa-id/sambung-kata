@@ -24,6 +24,7 @@ Dapat digunakan di **Node.js**, **React**, **browser**, dan **serverless** (Verc
 - 🔄 **ESM & CommonJS** – Support kedua format module
 - 🛡️ **Error handling** – Exception yang jelas dan mudah ditangani
 - 🎯 **Sederhana** – API yang intuitif dan mudah digunakan
+- 🌍 **Dukungan bahasa** – Pilih bahasa Indonesia (id) atau Inggris (en)
 
 ---
 
@@ -48,9 +49,13 @@ import { SambungKataClient } from '@devnovaa-id/sambung-kata';
 
 const client = new SambungKataClient();
 
-// Mulai game
+// Mulai game (default bahasa Indonesia)
 const game = await client.startGame();
 console.log(game.data.currentWord); // "kilat"
+
+// Mulai game dalam bahasa Inggris
+const englishGame = await client.startGame({ lang: 'en' });
+console.log(englishGame.data.currentWord); // "nature"
 
 // Jawab kata
 const answer = await client.submitAnswer(game.data.gameId, 'atap');
@@ -73,8 +78,8 @@ async function playGame() {
   const client = new SambungKataClient();
 
   try {
-    // 1. Start game
-    const start = await client.startGame();
+    // 1. Start game dalam bahasa Inggris
+    const start = await client.startGame({ lang: 'en' });
     console.log('Game ID:', start.data.gameId);
     console.log('Kata pertama:', start.data.currentWord);
     console.log('Petunjuk:', start.data.message);
@@ -82,7 +87,7 @@ async function playGame() {
     let gameId = start.data.gameId;
 
     // 2. Jawab dengan kata yang valid
-    const jawaban = 'atap';
+    const jawaban = 'retry';
     const answer = await client.submitAnswer(gameId, jawaban);
     console.log('Jawaban diterima! Total langkah:', answer.data.totalMoves);
     console.log('Kata saat ini:', answer.data.currentWord);
@@ -112,16 +117,17 @@ function SambungKataGame() {
   const [game, setGame] = useState(null);
   const [answer, setAnswer] = useState('');
   const [loading, setLoading] = useState(false);
+  const [lang, setLang] = useState('id');
   const client = new SambungKataClient();
 
   useEffect(() => {
     startNewGame();
-  }, []);
+  }, [lang]);
 
   const startNewGame = async () => {
     setLoading(true);
     try {
-      const res = await client.startGame();
+      const res = await client.startGame({ lang });
       setGame(res.data);
     } catch (err) {
       console.error(err);
@@ -157,7 +163,15 @@ function SambungKataGame() {
   };
 
   if (!game) {
-    return <button onClick={startNewGame}>Mulai Game</button>;
+    return (
+      <div>
+        <select value={lang} onChange={(e) => setLang(e.target.value)}>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="en">English</option>
+        </select>
+        <button onClick={startNewGame}>Mulai Game</button>
+      </div>
+    );
   }
 
   return (
@@ -193,29 +207,41 @@ function SambungKataGame() {
   <title>Sambung Kata Demo</title>
 </head>
 <body>
+  <select id="langSelect">
+    <option value="id">Bahasa Indonesia</option>
+    <option value="en">English</option>
+  </select>
   <div id="game"></div>
   <script type="module">
-    import { SambungKataClient } from 'https://unpkg.com/@devnovaa-id/sambung-kata@1.0.0/dist/index.js';
+    import { SambungKataClient } from 'https://unpkg.com/@devnovaa-id/sambung-kata@2.0.0/dist/index.js';
 
     const client = new SambungKataClient();
     const gameDiv = document.getElementById('game');
+    const langSelect = document.getElementById('langSelect');
 
     async function start() {
-      const game = await client.startGame();
+      const lang = langSelect.value;
+      const game = await client.startGame({ lang });
       gameDiv.innerHTML = `
-        <h2>Game Dimulai!</h2>
+        <h2>Game Dimulai! (Bahasa: ${game.data.language})</h2>
         <p>Kata: ${game.data.currentWord}</p>
         <p>${game.data.message}</p>
         <input id="answer" placeholder="Jawaban..." />
         <button id="submit">Kirim</button>
+        <button id="end">Akhiri</button>
       `;
       document.getElementById('submit').onclick = async () => {
         const answer = document.getElementById('answer').value;
         const res = await client.submitAnswer(game.data.gameId, answer);
         alert(res.data.message);
       };
+      document.getElementById('end').onclick = async () => {
+        await client.endGame(game.data.gameId);
+        gameDiv.innerHTML = '<p>Game selesai.</p>';
+      };
     }
     start();
+    langSelect.addEventListener('change', start);
   </script>
 </body>
 </html>
@@ -229,7 +255,8 @@ import { SambungKataClient } from '@devnovaa-id/sambung-kata';
 
 export default async function handler(req, res) {
   const client = new SambungKataClient();
-  const game = await client.startGame();
+  const lang = req.query.lang || 'id';
+  const game = await client.startGame({ lang });
   res.status(200).json(game.data);
 }
 ```
@@ -240,7 +267,7 @@ export default async function handler(req, res) {
 
 | Method | Deskripsi | Parameters | Returns |
 |--------|-----------|------------|---------|
-| `startGame()` | Memulai game baru | - | `Promise<GameResponse>` |
+| `startGame(options)` | Memulai game baru | `options?: { lang?: 'id' | 'en' }` | `Promise<GameResponse>` |
 | `submitAnswer(gameId, answer)` | Mengirim jawaban | `gameId: string`, `answer: string` | `Promise<GameResponse>` |
 | `continueGame(gameId)` | Mendapatkan state game | `gameId: string` | `Promise<GameResponse>` |
 | `endGame(gameId)` | Mengakhiri game | `gameId: string` | `Promise<GameResponse>` |
@@ -255,6 +282,7 @@ interface GameResponse {
     currentWord: string;
     usedWords: string[];
     totalMoves: number;
+    language: string;  // 'id' atau 'en'
     message: string;
   };
   error?: string;

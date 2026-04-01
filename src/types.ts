@@ -5,6 +5,7 @@ export interface GameResponse {
     currentWord: string;
     usedWords: string[];
     totalMoves: number;
+    language: string;
     message: string;
   };
   error?: string;

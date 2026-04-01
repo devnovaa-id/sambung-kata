@@ -4,9 +4,9 @@ async function main() {
   const client = new SambungKataClient();
 
   try {
-    // 1. Start game
-    console.log('🔄 Memulai game...');
-    const start = await client.startGame();
+    // 1. Start game dalam bahasa Inggris
+    console.log('🔄 Memulai game (English)...');
+    const start = await client.startGame({ lang: 'en' });
     if (!start.success) throw new Error(start.error);
     console.log(`✅ Game dimulai! Game ID: ${start.data.gameId}`);
     console.log(`📝 Kata pertama: ${start.data.currentWord}`);
@@ -16,7 +16,7 @@ async function main() {
     let currentWord = start.data.currentWord;
 
     // 2. Jawab dengan kata yang valid
-    const jawaban = 'atap';
+    const jawaban = 'retry';
     console.log(`🔤 Menjawab dengan: "${jawaban}"`);
     const answer = await client.submitAnswer(gameId, jawaban);
     if (!answer.success) throw new Error(answer.error);

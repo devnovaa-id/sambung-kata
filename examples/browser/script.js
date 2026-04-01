@@ -5,7 +5,6 @@ const client = new SambungKataClient();
 let gameId = null;
 let currentWord = null;
 
-// DOM elements
 const statusSpan = document.getElementById('status');
 const currentWordDiv = document.getElementById('currentWord');
 const messageDiv = document.getElementById('message');
@@ -13,6 +12,7 @@ const answerInput = document.getElementById('answerInput');
 const submitBtn = document.getElementById('submitBtn');
 const endBtn = document.getElementById('endBtn');
 const logDiv = document.getElementById('log');
+const langSelect = document.getElementById('langSelect');
 
 function log(message, isError = false) {
   const p = document.createElement('p');
@@ -35,9 +35,10 @@ function setGameState(state) {
 }
 
 async function startGame() {
+  const lang = langSelect.value;
   try {
-    log('Memulai game baru...');
-    const response = await client.startGame();
+    log(`Memulai game baru dengan bahasa: ${lang}...`);
+    const response = await client.startGame({ lang });
     if (!response.success) throw new Error(response.error);
     
     gameId = response.data.gameId;
@@ -92,12 +93,11 @@ async function endGame() {
   }
 }
 
-// Event listeners
 submitBtn.addEventListener('click', submitAnswer);
 endBtn.addEventListener('click', endGame);
 answerInput.addEventListener('keypress', (e) => {
   if (e.key === 'Enter') submitAnswer();
 });
+langSelect.addEventListener('change', () => startGame());
 
-// Start game on page load
 startGame();
